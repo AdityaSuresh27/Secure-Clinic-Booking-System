@@ -1,0 +1,5 @@
+Flask==2.3.0
+Werkzeug==2.3.0
+cryptography>=41.0.5,<44
+qrcode==7.4.2
+Pillow==10.0.0

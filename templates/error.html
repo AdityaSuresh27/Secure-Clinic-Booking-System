@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Error - Clinic System{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 60px 20px;">
+    <h1 style="font-size: 48px; color: #f44336; margin-bottom: 20px;">⚠️</h1>
+    <h2 style="color: #333; margin-bottom: 20px;">{{ error }}</h2>
+    
+    <div style="margin-top: 40px;">
+        {% if session.get('user_id') %}
+            {% if session.get('role') == 'patient' %}
+                <a href="/patient-dashboard" class="btn btn-primary" style="margin: 10px;">Go to Dashboard</a>
+            {% elif session.get('role') == 'doctor' %}
+                <a href="/doctor-dashboard" class="btn btn-primary" style="margin: 10px;">Go to Dashboard</a>
+            {% elif session.get('role') == 'admin' %}
+                <a href="/admin-dashboard" class="btn btn-primary" style="margin: 10px;">Go to Dashboard</a>
+            {% endif %}
+        {% else %}
+            <a href="/" class="btn btn-primary" style="margin: 10px;">Go to Login</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

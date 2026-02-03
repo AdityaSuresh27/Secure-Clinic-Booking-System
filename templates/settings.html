@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Clinic System{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <div class="settings-header">
+        <h2>Account Settings</h2>
+    </div>
+    
+    {% if message %}
+    <div class="alert alert-success" style="margin-bottom: 20px;">
+        {{ message }}
+    </div>
+    {% endif %}
+    
+    <div class="settings-grid">
+        <!-- Account Information -->
+        <div class="settings-card">
+            <h3>👤 Account Information</h3>
+            <div class="setting-item">
+                <label>Username</label>
+                <p>{{ user.username }}</p>
+            </div>
+            <div class="setting-item">
+                <label>Email</label>
+                <p>{{ user.email }}</p>
+            </div>
+        </div>
+        
+        <!-- Security Settings -->
+        <div class="settings-card">
+            <h3>Security Settings</h3>
+            
+            <div class="setting-item">
+                <div class="setting-header">
+                    <div>
+                        <label>Multi-Factor Authentication (MFA)</label>
+                        <p style="font-size: 0.9em; color: #666; margin-top: 5px;">
+                            Add an extra layer of security to your account
+                        </p>
+                    </div>
+                    <form method="POST" action="/toggle-mfa" style="display: inline;">
+                        <input type="hidden" name="mfa_enabled" value="{% if user.mfa_enabled %}0{% else %}1{% endif %}">
+                        <button type="submit" class="btn {% if user.mfa_enabled %}btn-danger{% else %}btn-primary{% endif %} btn-sm">
+                            {% if user.mfa_enabled %}Disable MFA{% else %}Enable MFA{% endif %}
+                        </button>
+                    </form>
+                </div>
+                <p style="margin-top: 10px; font-size: 0.85em; color: #888;">
+                    Status: <strong>{% if user.mfa_enabled %}🟢 ENABLED{% else %}🔴 DISABLED{% endif %}</strong>
+                </p>
+                <p style="font-size: 0.85em; color: #999; margin-top: 5px;">
+                    When enabled, you'll receive a 6-digit code via email after entering your password
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Logout Section -->
+    <div class="logout-section">
+        <h3>Logout</h3>
+        <p>Sign out from all devices</p>
+        <a href="/logout" class="btn btn-danger">Logout</a>
+    </div>
+</div>
+
+<style>
+.settings-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.settings-header {
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.settings-header h2 {
+    color: #1976d2;
+    font-size: 28px;
+    margin: 0;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.settings-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.settings-card h3 {
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.setting-item {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.setting-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.setting-item label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.setting-item p {
+    margin: 0;
+    color: #666;
+    line-height: 1.6;
+}
+
+.setting-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.setting-header div {
+    flex: 1;
+}
+
+.logout-section {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 25px;
+    border-radius: 8px;
+}
+
+.logout-section h3 {
+    margin-top: 0;
+    color: #856404;
+}
+
+.logout-section p {
+    color: #856404;
+    margin-bottom: 15px;
+}
+
+.alert {
+    padding: 15px 20px;
+    border-radius: 8px;
+    border-left: 4px solid #4caf50;
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .setting-header {
+        flex-direction: column;
+    }
+    
+    .settings-header h2 {
+        font-size: 24px;
+    }
+}
+</style>
+{% endblock %}

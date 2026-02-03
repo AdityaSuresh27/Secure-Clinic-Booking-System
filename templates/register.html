@@ -1,26 +1,238 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Register</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Clinic Appointment System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .register-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .register-container h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .security-badge {
+            text-align: center;
+            color: #667eea;
+            font-size: 12px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .password-strength {
+            margin-top: 8px;
+            font-size: 12px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f5f5f5;
+        }
+        .password-requirement {
+            margin: 5px 0;
+            color: #999;
+        }
+        .password-requirement.met {
+            color: #4caf50;
+        }
+        .password-requirement::before {
+            content: "✗ ";
+            margin-right: 5px;
+        }
+        .password-requirement.met::before {
+            content: "✓ ";
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .checkbox-group input {
+            width: auto;
+            margin-right: 10px;
+        }
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-register:hover {
+            transform: translateY(-2px);
+        }
+        .message {
+            margin-bottom: 20px;
+            padding: 12px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .message.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+        .message.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body>
-    <h2>User Registration</h2>
-
-    <form method="POST">
-        <label>Username:</label><br>
-        <input type="text" name="username" required><br><br>
-
-        <label>Password:</label><br>
-        <input type="password" name="password" required><br><br>
-
-        <label>Role:</label><br>
-        <select name="role">
-            <option value="patient">Patient</option>
-            <option value="doctor">Doctor</option>
-            <option value="admin">Admin</option>
-        </select><br><br>
-
-        <button type="submit">Register</button>
-    </form>
+    <div class="register-container">
+        <h1>🏥 Register</h1>
+        <div class="security-badge">🔐 NIST SP 800-63-2 Compliant Registration</div>
+        
+        {% if message %}
+            {% if "successful" in message %}
+                <div class="message success">{{ message }}</div>
+            {% else %}
+                <div class="message error">{{ message }}</div>
+            {% endif %}
+        {% endif %}
+        
+        <form method="POST" id="registerForm">
+            <div class="form-group">
+                <label for="username">Full Name</label>
+                <input type="text" id="username" name="username" required placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="your@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" required placeholder="+1234567890">
+            </div>
+            
+            <div class="form-group">
+                <label for="role">Role</label>
+                <select id="role" name="role" required>
+                    <option value="patient">Patient</option>
+                    <option value="doctor">Doctor</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter strong password">
+                <div class="password-strength" id="passwordStrength">
+                    <div class="password-requirement" id="req-length">At least 12 characters</div>
+                    <div class="password-requirement" id="req-upper">At least 1 uppercase letter</div>
+                    <div class="password-requirement" id="req-lower">At least 1 lowercase letter</div>
+                    <div class="password-requirement" id="req-digit">At least 1 digit</div>
+                    <div class="password-requirement" id="req-special">At least 1 special character (!@#$%^&*)</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required placeholder="Confirm password">
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="mfa" name="mfa" checked>
+                <label for="mfa" style="margin: 0;">Enable Multi-Factor Authentication (MFA)</label>
+            </div>
+            
+            <button type="submit" class="btn-register">Register</button>
+        </form>
+        
+        <div class="login-link">
+            Already have an account? <a href="/">Login here</a>
+        </div>
+    </div>
+    
+    <script>
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirm_password');
+        
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            
+            // Check each requirement individually
+            const hasLength = password.length >= 12;
+            const hasUpper = /[A-Z]/.test(password);
+            const hasLower = /[a-z]/.test(password);
+            const hasDigit = /\d/.test(password);
+            const hasSpecial = /[!@#$%^&*()]/.test(password);
+            
+            document.getElementById('req-length').classList.toggle('met', hasLength);
+            document.getElementById('req-upper').classList.toggle('met', hasUpper);
+            document.getElementById('req-lower').classList.toggle('met', hasLower);
+            document.getElementById('req-digit').classList.toggle('met', hasDigit);
+            document.getElementById('req-special').classList.toggle('met', hasSpecial);
+        });
+        
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Passwords do not match!');
+                return false;
+            }
+            
+            // Check password strength
+            if (password.length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) ||
+                !/\d/.test(password) || !/[!@#$%^&*()-_=+\[\]{}|;:,.<>?]/.test(password)) {
+                e.preventDefault();
+                alert('Password does not meet strength requirements!');
+                return false;
+            }
+        });
+    </script>
 </body>
 </html>

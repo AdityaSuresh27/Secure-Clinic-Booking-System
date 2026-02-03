@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification - Multi-Factor Authentication</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .otp-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .otp-container h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .security-badge {
+            color: #667eea;
+            font-size: 12px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .otp-description {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .otp-input {
+            font-size: 20px;
+            letter-spacing: 8px;
+            text-align: center;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            width: 100%;
+            transition: border-color 0.3s;
+        }
+        .otp-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn-verify {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-verify:hover {
+            transform: translateY(-2px);
+        }
+        .message {
+            margin-bottom: 20px;
+            padding: 12px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .message.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+        .timer {
+            color: #999;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+        .security-info {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #999;
+        }
+        .security-info strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="otp-container">
+        <h1>🔐 Verify OTP</h1>
+        <div class="security-badge">Multi-Factor Authentication</div>
+        
+        {% if message %}
+            <div class="message error">{{ message }}</div>
+        {% endif %}
+        
+        <div class="otp-description">
+            An One-Time Password (OTP) has been sent to your registered email address.<br>
+            This is valid for 10 minutes.
+        </div>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="otp">Enter OTP:</label>
+                <input type="text" id="otp" name="otp" class="otp-input" 
+                       placeholder="000000" maxlength="6" required inputmode="numeric">
+            </div>
+            
+            <button type="submit" class="btn-verify">Verify OTP</button>
+            
+            <div class="timer">
+                OTP expires in: <span id="timer">10:00</span>
+            </div>
+        </form>
+        
+        <div class="security-info">
+            <strong>Security Notes:</strong><br>
+            • OTP is hashed and securely stored<br>
+            • Never share OTP with anyone<br>
+            • OTP is valid for 10 minutes only<br>
+            • This implements password + OTP (2FA)
+        </div>
+    </div>
+    
+    <script>
+        // Timer for OTP expiration
+        let timeLeft = 600; // 10 minutes in seconds
+        const timerElement = document.getElementById('timer');
+        
+        setInterval(() => {
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                document.querySelector('form').style.opacity = '0.5';
+                document.querySelector('.btn-verify').disabled = true;
+                document.querySelector('.otp-description').textContent = 'OTP has expired. Please login again.';
+            }
+        }, 1000);
+        
+        // Only allow digits in OTP input
+        document.getElementById('otp').addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - Clinic System{% endblock %}
+
+{% block content %}
+<div class="stats">
+    <div class="stat-card">
+        <h4>Total Appointments</h4>
+        <div class="number">{{ appointments|length }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>Upcoming</h4>
+        <div class="number">{{ appointments|selectattr('status','equalto','scheduled')|list|length }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>Completed</h4>
+        <div class="number">{{ appointments|selectattr('status','equalto','completed')|list|length }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Book New Appointment</h3>
+    <form id="bookForm">
+        <div class="form-group">
+            <label for="doctor">Select Doctor</label>
+            <select id="doctor" name="doctor_id" required>
+                <option value="">-- Choose a doctor --</option>
+                {% for doctor in doctors %}
+                    <option value="{{ doctor.id }}">{{ doctor.username }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="appointment_date" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="time">Time</label>
+            <input type="time" id="time" name="appointment_time" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="reason">Reason for Appointment</label>
+            <textarea id="reason" name="reason" placeholder="Describe your symptoms or concerns..."></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Book Appointment</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>My Appointments</h3>
+    {% if appointments %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                    <tr>
+                        <td>{{ appt.username }}</td>
+                        <td>{{ appt.appointment_date }}</td>
+                        <td>{{ appt.appointment_time }}</td>
+                        <td>
+                            <span class="status-badge status-{{ appt.status }}">
+                                {{ appt.status }}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="color: #999; text-align: center; padding: 20px;">
+            No appointments booked yet. Book your first appointment above!
+        </p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>📄 Medical Records</h3>
+    <p><a href="/view-medical-records" class="btn btn-primary">View Your Medical Records</a></p>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('bookForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(document.getElementById('bookForm'));
+    
+    try {
+        const response = await fetch('/book-appointment', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showMessage('Appointment booked successfully!', 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showMessage(data.error || 'Failed to book appointment', 'error');
+        }
+    } catch (error) {
+        showMessage('An error occurred: ' + error.message, 'error');
+    }
+});
+
+// Set minimum date to today
+const dateInput = document.getElementById('date');
+const today = new Date().toISOString().split('T')[0];
+dateInput.min = today;
+</script>
+{% endblock %}

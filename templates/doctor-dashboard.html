@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - Clinic System{% endblock %}
+
+{% block content %}
+<div class="stats">
+    <div class="stat-card">
+        <h4>Total Appointments</h4>
+        <div class="number">{{ appointments|length }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>Scheduled</h4>
+        <div class="number">{{ appointments|selectattr('4','equalto','scheduled')|list|length }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>Completed</h4>
+        <div class="number">{{ appointments|selectattr('4','equalto','completed')|list|length }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Upcoming Appointments</h3>
+    {% if appointments %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Patient Name</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                    <tr>
+                        <td>{{ appt.1 }}</td>
+                        <td>{{ appt.2 }}</td>
+                        <td>{{ appt.3 }}</td>
+                        <td>{{ appt.5 or 'N/A' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ appt.4 }}">
+                                {{ appt.4 }}
+                            </span>
+                        </td>
+                        <td>
+                            <button onclick="openModal('modal-{{ appt.0 }}')" class="btn btn-primary">
+                                {% if appt.4 == 'scheduled' %}
+                                    Complete
+                                {% else %}
+                                    View
+                                {% endif %}
+                            </button>
+                        </td>
+                    </tr>
+                    
+                    <!-- Modal for appointment details -->
+                    <div id="modal-{{ appt.0 }}" class="modal">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3>Appointment Details</h3>
+                                <button onclick="closeModal('modal-{{ appt.0 }}')" class="close-btn">&times;</button>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Patient:</label>
+                                <p style="padding: 10px; background: #f5f5f5; border-radius: 5px;">{{ appt.1 }}</p>
+                            </div>
+                            
+                            {% if appt.4 == 'scheduled' %}
+                                <form id="form-{{ appt.0 }}" class="appointment-form">
+                                    <input type="hidden" name="appointment_id" value="{{ appt.0 }}">
+                                    
+                                    <div class="form-group">
+                                        <label for="notes-{{ appt.0 }}">Medical Notes</label>
+                                        <textarea id="notes-{{ appt.0 }}" name="notes" placeholder="Add your clinical notes..." required></textarea>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="diagnosis-{{ appt.0 }}">Diagnosis</label>
+                                        <input type="text" id="diagnosis-{{ appt.0 }}" name="diagnosis" placeholder="Enter diagnosis">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="prescription-{{ appt.0 }}">Prescription</label>
+                                        <textarea id="prescription-{{ appt.0 }}" name="prescription" placeholder="Enter prescription details..."></textarea>
+                                    </div>
+                                    
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                        <button type="submit" name="status" value="completed" class="btn btn-primary">
+                                            Mark as Completed
+                                        </button>
+                                        <button type="button" onclick="cancelAppointment('{{ appt.0 }}')" class="btn btn-secondary">
+                                            Cancel Appointment
+                                        </button>
+                                    </div>
+                                </form>
+                            {% else %}
+                                <div style="padding: 20px; background: #f5f5f5; border-radius: 5px;">
+                                    <p><strong>Status:</strong> {{ appt.4|upper }}</p>
+                                    <p style="margin-top: 10px; color: #999; font-size: 12px;">
+                                        This appointment has already been processed.
+                                    </p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="color: #999; text-align: center; padding: 20px;">
+            No upcoming appointments
+        </p>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('submit', async (e) => {
+    if (!e.target.classList.contains('appointment-form')) return;
+    
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const appointmentId = formData.get('appointment_id');
+    const status = e.submitter.value;
+    
+    formData.set('appointment_id', appointmentId);
+    formData.set('status', status);
+    
+    try {
+        // First, add medical notes
+        const notesResponse = await fetch('/add-medical-notes', {
+            method: 'POST',
+            body: new FormData(e.target)
+        });
+        
+        const notesData = await notesResponse.json();
+        
+        if (notesData.success) {
+            // Then update appointment status
+            const statusFormData = new FormData();
+            statusFormData.append('appointment_id', appointmentId);
+            statusFormData.append('status', status);
+            
+            const statusResponse = await fetch('/update-appointment-status', {
+                method: 'POST',
+                body: statusFormData
+            });
+            
+            const statusData = await statusResponse.json();
+            
+            if (statusData.success) {
+                showMessage('Appointment updated successfully!', 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showMessage(statusData.error || 'Failed to update appointment', 'error');
+            }
+        } else {
+            showMessage(notesData.error || 'Failed to add medical notes', 'error');
+        }
+    } catch (error) {
+        showMessage('An error occurred: ' + error.message, 'error');
+    }
+});
+
+function cancelAppointment(appointmentId) {
+    if (confirm('Are you sure you want to cancel this appointment?')) {
+        const formData = new FormData();
+        formData.append('appointment_id', appointmentId);
+        formData.append('status', 'cancelled');
+        
+        fetch('/update-appointment-status', {
+            method: 'POST',
+            body: formData
+        }).then(res => res.json()).then(data => {
+            if (data.success) {
+                showMessage('Appointment cancelled', 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showMessage(data.error || 'Failed to cancel', 'error');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}
