@@ -6,7 +6,7 @@ Implements secure appointment booking with:
 - AES encryption for sensitive data
 - Password hashing with salt
 - Digital signatures for integrity
-- Base64 & QR code encoding
+- Base64 & QR code encoding(which I didnt use actively in this project)
 """
 
 from flask import Flask, render_template, request, redirect, session, jsonify
