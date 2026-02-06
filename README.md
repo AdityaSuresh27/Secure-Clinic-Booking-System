@@ -86,9 +86,3 @@ A secure, role-based clinic appointment management system built with Flask and S
 - Python 3.7 or higher
 - pip (Python package installer)
 - Gmail account with app-specific password (for OTP emails)
-
-### Step 1: Clone or Extract the Project
-
-```bash
-unzip clinic_app.zip
-cd clinic_app
